@@ -92,7 +92,7 @@ export function segmentsFromSetup(type: RunType, s: IntervalSetup): Segment[] {
   const intensity: Segment['intensity'] = type === 'tempo20' ? 'moderat' : type === 'easy' ? 'rolig' : 'hard'
   const reps = Math.max(1, s.reps)
   for (let i = 1; i <= reps; i++) {
-    out.push({ label: reps === 1 ? (type === 'tempo20' ? 'Terskel' : type === 'easy' ? 'Rolig løp' : 'Drag') : `Drag ${i} av ${reps}`, seconds: Math.max(5, s.workSec), intensity })
+    out.push({ label: reps === 1 ? (type === 'tempo20' ? 'Terskel' : type === 'easy' ? 'Rolig løp' : 'Drag') : `${type === 'tempo20' ? 'Terskel' : 'Drag'} ${i} av ${reps}`, seconds: Math.max(5, s.workSec), intensity })
     if (i < reps && s.restSec > 0) out.push({ label: s.restSec < 60 ? 'Pause' : 'Rolig jogg', seconds: s.restSec, intensity: 'pause' })
   }
   if (s.cooldownSec > 0) out.push({ label: 'Nedjogg', seconds: s.cooldownSec, intensity: 'rolig' })
@@ -100,11 +100,10 @@ export function segmentsFromSetup(type: RunType, s: IntervalSetup): Segment[] {
 }
 
 /** Brukerens lagrede varigheter (ikke antall drag, som styres av progresjonen) legges over PT-ens forslag. */
-export function mergeSetup(suggested: IntervalSetup, saved?: Partial<IntervalSetup>): IntervalSetup {
+export function mergeSetup(suggested: IntervalSetup, saved?: Partial<IntervalSetup>, keepReps = false): IntervalSetup {
   if (!saved) return suggested
-  const { reps: _ignore, ...rest } = saved
-  void _ignore
-  return { ...suggested, ...rest }
+  const { reps, ...rest } = saved
+  return { ...suggested, ...rest, ...(keepReps && reps ? { reps } : {}) }
 }
 
 

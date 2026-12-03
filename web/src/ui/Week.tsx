@@ -225,7 +225,7 @@ export function RunTimer({ session, onClose }: { session: Extract<StartSession, 
   // PT-ens forslag (progresjon + dagsform), med brukerens egne tider lagt over
   const suggested = useMemo(() => setupFromSegments(runSegments(run, profile.sessionMinutes, { reps: session.reps, minutes: session.minutes }, session.scale ?? 1)), [run, profile.sessionMinutes, session])
   const saved = profile.runSetups?.[run]
-  const [setup, setSetup] = useState<IntervalSetup>(() => { const s = mergeSetup(suggested, saved); return session.skipWarmup ? { ...s, warmupSec: 0 } : s })
+  const [setup, setSetup] = useState<IntervalSetup>(() => { const s = mergeSetup(suggested, saved, run === 'tempo20'); return session.skipWarmup ? { ...s, warmupSec: 0 } : s })
   const segs = useMemo(() => segmentsFromSetup(run, setup), [run, setup])
   const [rpe, setRpe] = useState(7)
   const [avgHR, setAvgHR] = useState('')
@@ -280,7 +280,7 @@ export function RunTimer({ session, onClose }: { session: Extract<StartSession, 
   const toggle = async () => {
     if (!running && elapsed === 0) {
       // Husk egne tider (ikke antall drag, og ikke «har varmet opp» for én dag)
-      const keep: Partial<IntervalSetup> = { workSec: setup.workSec, restSec: setup.restSec, cooldownSec: setup.cooldownSec, ...(setup.warmupSec > 0 ? { warmupSec: setup.warmupSec } : saved?.warmupSec ? { warmupSec: saved.warmupSec } : {}) }
+      const keep: Partial<IntervalSetup> = { ...(run === 'tempo20' ? { reps: setup.reps } : {}), workSec: setup.workSec, restSec: setup.restSec, cooldownSec: setup.cooldownSec, ...(setup.warmupSec > 0 ? { warmupSec: setup.warmupSec } : saved?.warmupSec ? { warmupSec: saved.warmupSec } : {}) }
       const same = (Object.keys(keep) as (keyof IntervalSetup)[]).every((k) => keep[k] === suggested[k])
       if (!same || saved) saveProfile({ ...profile, runSetups: { ...profile.runSetups, [run]: same ? undefined : keep } }, false)
     }
@@ -295,7 +295,8 @@ export function RunTimer({ session, onClose }: { session: Extract<StartSession, 
   useEffect(() => { if (showLog) setTimeout(() => doneRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300) }, [showLog])
   const save = async () => {
     const hardReps = segs.filter((x) => x.intensity === 'hard').length
-    const tempoMin = Math.round((segs.find((x) => x.intensity === 'moderat')?.seconds ?? 0) / 60)
+    // Terskel: totalt antall minutter i terskelfart (også ved 2 × 12)
+    const tempoMin = Math.round(segs.filter((x) => x.intensity === 'moderat').reduce((n, x) => n + x.seconds, 0) / 60)
     await logWorkout([{ id: uid(), date: new Date().toISOString(), dayName: RUN_INFO[run].label, exerciseId: `run:${run}`, sets: [],
       note: note.trim() || undefined,
       run: { type: run, rpe, avgHR: avgHR ? +avgHR : undefined, km: km ? +km.replace(',', '.') : undefined, reps: (stopped ? hardDone : hardReps) || undefined, minutes: (stopped ? Math.round(elapsed / 60) : tempoMin) || undefined } }])
