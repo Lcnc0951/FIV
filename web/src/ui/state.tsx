@@ -7,6 +7,7 @@ import { generateProgram, prescription, type TrainingProgram } from '../engine/g
 import { exercise } from '../engine/library'
 import { activeTemp, applyPain } from '../engine/pain'
 import { planMobility, strengthAreas } from '../engine/mobility'
+import { applyPlanAdjust } from '../engine/review'
 import { isAvailable } from '../engine/library'
 import type { BodyScan, Limitation, Profile, ProfileData, TrainingLocation, WorkoutEntry } from '../engine/types'
 
@@ -185,6 +186,7 @@ export function AppProvider({ initial, backend, children }: { initial: AppData &
     const areas = [...new Set([...temp.map((t) => t.area), ...strengthAreas(mob)])]
     const items = new Set(loc.equipment)
     const adjusted = applyPain(data.programs[loc.id], areas, (id) => { const e = exercise(id); return !!e && isAvailable(e, items) })
+    adjusted.program = applyPlanAdjust(adjusted.program, data.profile.planAdjust)
     // Mobilitetsrutinen legges først i oppvarmingen
     if (adjusted.program && mob && !mob.resolved) {
       const warm = planMobility(mob).warmup.map((d) => `Mobilitet: ${d.name} (${d.dose})`)

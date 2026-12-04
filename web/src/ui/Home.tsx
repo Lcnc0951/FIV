@@ -14,6 +14,7 @@ import { PainBanner } from './Pain'
 import { WeekRingsCard } from './Rings'
 import { SessionsCard } from './Sessions'
 import { MobilityTodayCard } from './Mobility'
+import { ReviewReadyCard } from './WeeklyReview'
 
 export function nextWorkout(days: WorkoutDay[] | undefined, lastDayName?: string): WorkoutDay | undefined {
   if (!days?.length) return undefined
@@ -40,6 +41,7 @@ export function Home({ go, start }: { go: (tab: string, sub?: string) => void; s
         <h1>{profile.name ? `Hei, ${profile.name}` : 'Hei!'}</h1>
       </header>
 
+      <ReviewReadyCard open={() => go('pt')} />
       <WeekRingsCard />
       <HealthCheck />
       <CheckinCard />

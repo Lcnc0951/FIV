@@ -1,3 +1,4 @@
+import { WeeklyReviewCard } from './WeeklyReview'
 import { useState } from 'react'
 import { ARTICLES, DAILY_TIPS } from '../data/knowledge'
 import { locationSummary } from '../engine/generator'
@@ -17,6 +18,7 @@ export function Coach() {
   return (
     <div className="stack">
       <header className="page-head"><h1>Din PT</h1></header>
+      <WeeklyReviewCard />
       <Chat />
       <Card><p className="eyebrow">Dagens tips</p><p>{DAILY_TIPS[Math.floor(Date.now() / 86_400_000) % DAILY_TIPS.length]}</p></Card>
       {cats.map((c) => (

@@ -408,3 +408,14 @@ textarea.input { width: 100%; box-sizing: border-box; resize: vertical; font: in
 .table td.num, .table th.num { text-align: right; white-space: nowrap; }
 .chev { display: inline-flex; transition: transform .2s; }
 .chev.open { transform: rotate(90deg); }
+/* Ukesgjennomgang */
+.review-card h3 { margin-top: 14px; }
+.load-increase strong { color: var(--good); } .load-decrease strong { color: var(--warn); }
+.sched { border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: grid; gap: 6px; }
+.sched.current { background: var(--card-2); }
+.sched-days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.sched-day { display: grid; text-align: center; font-size: 0.75rem; border-radius: 8px; padding: 4px 2px; background: var(--bg); }
+.sched-day b { font-size: 0.7rem; color: var(--muted); }
+.sched-day.k-run { color: var(--ring-run); font-weight: 600; } .sched-day.k-strength { color: var(--ring-strength); font-weight: 600; }
+.review-text { max-width: 100%; }
+.review-ready { border-left: 4px solid var(--accent); }

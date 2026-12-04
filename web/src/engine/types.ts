@@ -126,6 +126,10 @@ export interface Profile {
   kcalOffset?: number
   /** Velg manualer, kettlebell og strikk fremfor kabelmaskin. */
   preferFreeWeights?: boolean
+  /** Justering fra ukesgjennomgangen (ekstra sett per muskel, total faktor). */
+  planAdjust?: import('./review').PlanAdjust
+  /** Ukesgjennomganger: PT-ens tekst og om endringene er tatt i bruk, per mandag (ÅÅÅÅ-MM-DD). */
+  weeklyReviews?: Record<string, { text?: string; applied?: boolean; seen?: boolean }>
   /** Brukeren har valgt en annen dags økt i dag (`from` = ukedagen økta hentes fra). */
   todayChoice?: { date: string; from: number }
   /** Egne varigheter for løpeøktene (oppvarming, drag, pause, nedjogg) per type. */
