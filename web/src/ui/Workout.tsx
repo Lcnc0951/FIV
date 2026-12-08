@@ -69,7 +69,10 @@ export function Workout({ day: original, volumeFactor = 1, onClose }: { day: Wor
   const update = (p: Prescription, i: number, s: SetLog) => setLogs({ ...logs, [p.id]: (logs[p.id] ?? []).map((x, k) => (k === i ? s : x)) })
   const remove = (p: Prescription, i: number) => setLogs({ ...logs, [p.id]: (logs[p.id] ?? []).filter((_, k) => k !== i) })
 
+  const [saving, setSaving] = useState(false)
   const finish = async () => {
+    if (saving) return
+    setSaving(true)
     const date = new Date().toISOString()
     await logWorkout(day.exercises.flatMap((p) => {
       const sets = (logs[p.id] ?? []).filter((s) => s.reps > 0)
@@ -160,7 +163,7 @@ export function Workout({ day: original, volumeFactor = 1, onClose }: { day: Wor
             placeholder="F.eks. «Benken føltes lett» eller «vondt i skulderen på skulderpress»" /></label>
         <p className="muted small">Brukes når neste økt lages, og PT-en ser den.</p>
       </Card>
-      <button className="btn primary big full" disabled={!anyLogged} onClick={finish}>Fullfør økta</button>
+      <button className="btn primary big full" disabled={!anyLogged || saving} onClick={finish}>{saving ? 'Lagrer …' : 'Fullfør økta'}</button>
       <ExerciseSheet p={info} onClose={() => setInfo(null)} allowSwap={false} />
     </div>
   )

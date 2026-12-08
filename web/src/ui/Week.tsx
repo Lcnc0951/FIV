@@ -293,7 +293,10 @@ export function RunTimer({ session, onClose }: { session: Extract<StartSession, 
   const [stopped, setStopped] = useState(false)
   const showLog = finished || stopped
   useEffect(() => { if (showLog) setTimeout(() => doneRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300) }, [showLog])
+  const [saving, setSaving] = useState(false)
   const save = async () => {
+    if (saving) return
+    setSaving(true)
     const hardReps = segs.filter((x) => x.intensity === 'hard').length
     // Terskel: totalt antall minutter i terskelfart (også ved 2 × 12)
     const tempoMin = Math.round(segs.filter((x) => x.intensity === 'moderat').reduce((n, x) => n + x.seconds, 0) / 60)
@@ -344,7 +347,7 @@ export function RunTimer({ session, onClose }: { session: Extract<StartSession, 
               <textarea id="run-note" className="input" rows={3} value={note} onChange={(e) => setNote(e.target.value)}
                 placeholder="F.eks. «Tredemølle 12 km/t i dragene, siste drag var tungt» eller «litt vondt i leggen»" /></label>
             <p className="muted small">Neste økt av samme type tilpasses etter hvor tungt det føltes og det du skriver her. Du kan endre alt senere under «Gjennomførte økter» på Hjem.</p>
-            <button className="btn primary big full" onClick={save}>Lagre økta</button>
+            <button className="btn primary big full" disabled={saving} onClick={save}>{saving ? 'Lagrer …' : 'Lagre økta'}</button>
           </Card></div>
         )}
       <Card>
