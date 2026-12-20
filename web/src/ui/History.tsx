@@ -5,6 +5,7 @@ import { runProgress, strengthProgress, weekSummaries, type DaySummary, type Ses
 import { Card, Icon, LineChart, nb, Tag } from './kit'
 import { groupSessions, SessionEditor, type Session } from './Sessions'
 import { useApp } from './state'
+import { TrainingCalendar } from './Calendar'
 
 // Hele tall uten desimal, ellers én desimal
 const num = (v: number) => nb(v, Number.isInteger(v) ? 0 : 1)
@@ -151,7 +152,7 @@ function RunTables() {
 
 export function History({ onBack }: { onBack: () => void }) {
   const { data, profile } = useApp()
-  const [tab, setTab] = useState<'weeks' | 'progress'>('weeks')
+  const [tab, setTab] = useState<'calendar' | 'weeks' | 'progress'>('calendar')
   const [open, setOpen] = useState<Session | null>(null)
   const weeks = weekSummaries({ workouts: data.workouts, checkins: data.checkins, skips: profile.skips, sickDays: excusedDays([], profile.sick) })
   const openKey = (key: string) => setOpen(groupSessions(data.workouts).find((s) => s.key === key) ?? null)
@@ -159,12 +160,14 @@ export function History({ onBack }: { onBack: () => void }) {
     <div className="stack">
       <header className="page-head"><button className="btn ghost" onClick={onBack}><Icon name="back" /> Hjem</button><h1>Oversikt</h1></header>
       <div className="segmented" role="tablist">
-        <button role="tab" aria-selected={tab === 'weeks'} className={tab === 'weeks' ? 'on' : ''} onClick={() => setTab('weeks')}>Uker og dager</button>
+        <button role="tab" aria-selected={tab === 'calendar'} className={tab === 'calendar' ? 'on' : ''} onClick={() => setTab('calendar')}>Kalender</button>
+        <button role="tab" aria-selected={tab === 'weeks'} className={tab === 'weeks' ? 'on' : ''} onClick={() => setTab('weeks')}>Uker</button>
         <button role="tab" aria-selected={tab === 'progress'} className={tab === 'progress' ? 'on' : ''} onClick={() => setTab('progress')}>Progresjon</button>
       </div>
       {tab === 'weeks' && (data.workouts.length === 0
         ? <Card><p className="small muted">Ingen økter logget ennå. Når du fullfører en økt, dukker den opp her.</p></Card>
         : weeks.map((w, i) => <WeekCard key={w.start} w={w} first={i === 0} open={openKey} />))}
+      {tab === 'calendar' && <TrainingCalendar open={openKey} />}
       {tab === 'progress' && <><StrengthTable /><RunTables /></>}
       <SessionEditor session={open} onClose={() => setOpen(null)} />
     </div>
