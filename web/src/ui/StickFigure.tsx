@@ -1,11 +1,14 @@
 // Animert øvelsesfigur. Leser samme ExerciseAnimations.json som iOS-appen.
 import { useEffect, useMemo, useRef } from 'react'
 import raw from '../data/animations.json'
+import { DRILL_ANIMATIONS } from '../data/drillAnimations'
 import type { Muscle } from '../engine/types'
 
 type Pose = Record<string, number>
 interface Prop { type: string; [k: string]: number | string }
-interface Anim { view: 'side' | 'front'; anchor: { type: string; x?: number; y?: number }; props: Prop[]; a: Pose; b: Pose; up: number; down: number }
+interface Anim { view: 'side' | 'front'; anchor: { type: string; x?: number; y?: number }; props: Prop[]; a: Pose; b: Pose; up: number; down: number
+  /** Mobilitetsøvelser: egne fasetekster, hold i sluttposisjon og bildetekst. */
+  labels?: string[]; hold?: number; caption?: string }
 
 const DATA = raw as unknown as { animations: Record<string, Record<string, unknown>>; exercises: Record<string, string> }
 const SHARED = ['thigh', 'shin', 'foot', 'upper', 'fore']
@@ -18,7 +21,7 @@ const merge = (base: Pose, add?: Pose) => {
 const cache = new Map<string, Anim>()
 export function animationNamed(name: string): Anim | undefined {
   if (cache.has(name)) return cache.get(name)
-  const r = DATA.animations[name] as Record<string, unknown> | undefined
+  const r = (DRILL_ANIMATIONS[name] ?? DATA.animations[name]) as Record<string, unknown> | undefined
   if (!r) return undefined
   const front = r.view === 'front'
   let d: Pose = { trunk: 0, thighL: 0, thighR: 0, shinL: 0, shinR: 0, footL: 90, footR: 90, upperL: 0, upperR: 0, foreL: 0, foreR: 0 }
@@ -26,7 +29,8 @@ export function animationNamed(name: string): Anim | undefined {
   const base = merge(d, r.base as Pose)
   const tempo = (r.tempo as number[]) ?? [1, 2]
   const anim: Anim = { view: front ? 'front' : 'side', anchor: r.anchor as Anim['anchor'], props: (r.props as Prop[]) ?? [],
-    a: merge(base, r.a as Pose), b: merge(base, r.b as Pose), up: tempo[0], down: tempo[1] ?? 2 }
+    a: merge(base, r.a as Pose), b: merge(base, r.b as Pose), up: tempo[0], down: tempo[1] ?? 2,
+    labels: r.labels as string[] | undefined, hold: r.hold as number | undefined, caption: r.caption as string | undefined }
   cache.set(name, anim)
   return anim
 }
@@ -87,15 +91,15 @@ export function StickFigure({ anim, highlight, showPhase = true, size = 220 }: {
       if (c.width !== W * dpr) { c.width = W * dpr; c.height = H * dpr }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, W, H)
-      const hold1 = 0.5, hold2 = 0.35, cycle = hold1 + anim.up + hold2 + anim.down
+      const hold1 = anim.labels ? 0.9 : 0.5, hold2 = anim.hold ?? 0.35, cycle = hold1 + anim.up + hold2 + anim.down
       const x = (now / 1000) % cycle
       const ease = (v: number) => v * v * (3 - 2 * v)
       let t: number, text: string
       if (reduce) { t = 0.5; text = '' }
-      else if (x < hold1) { t = 0; text = 'Start' }
-      else if (x < hold1 + anim.up) { t = ease((x - hold1) / anim.up); text = `Løft · ${anim.up.toLocaleString('nb-NO')} sek` }
-      else if (x < hold1 + anim.up + hold2) { t = 1; text = 'Klem' }
-      else { t = 1 - ease((x - hold1 - anim.up - hold2) / anim.down); text = `Senk kontrollert · ${anim.down.toLocaleString('nb-NO')} sek` }
+      else if (x < hold1) { t = 0; text = anim.labels?.[0] ?? 'Start' }
+      else if (x < hold1 + anim.up) { t = ease((x - hold1) / anim.up); text = anim.labels?.[1] ?? `Løft · ${anim.up.toLocaleString('nb-NO')} sek` }
+      else if (x < hold1 + anim.up + hold2) { t = 1; text = anim.labels?.[2] ?? 'Klem' }
+      else { t = 1 - ease((x - hold1 - anim.up - hold2) / anim.down); text = anim.labels?.[3] ?? `Senk kontrollert · ${anim.down.toLocaleString('nb-NO')} sek` }
       if (label.current && label.current.textContent !== text) label.current.textContent = text
 
       const bw = bounds.maxX - bounds.minX, bh = bounds.maxY - bounds.minY
@@ -126,6 +130,13 @@ export function StickFigure({ anim, highlight, showPhase = true, size = 220 }: {
         else if (pr.type === 'cable') line(j.wristL, { x: n('x'), y: n('y') }, '#2f9e5b', 1.5, 0.8)
         else if (pr.type === 'barbell') { if (anim.view === 'front') line(j.wristL, j.wristR, fg, w * 0.5); dot(j.wristL, 0.16 * s, fg, 0.8, true) }
         else if (pr.type === 'dumbbell' || pr.type === 'kettlebell') { const r = (pr.type === 'kettlebell' ? 0.075 : 0.055) * s; dot(j.wristR, r, fg, 0.3); dot(j.wristL, r, fg, 0.9) }
+        else if (pr.type === 'band') line(j.wristL, j.wristR, '#2f9e5b', w * 0.45, 0.9)
+        else if (pr.type === 'kettlebellUp') {
+          // Kula over hånden (bottoms-up): håndtak i hånda, kula peker opp langs underarmen
+          const d = { x: j.wristL.x - j.elbowL.x, y: j.wristL.y - j.elbowL.y }, l = Math.hypot(d.x, d.y) || 1
+          const ball = { x: j.wristL.x + (d.x / l) * 0.12, y: j.wristL.y + (d.y / l) * 0.12 }
+          line(j.wristL, ball, fg, w * 0.35, 0.8); dot(ball, 0.075 * s, fg, 0.9)
+        }
         else if (pr.type === 'barAtHands') { line({ x: j.wristL.x - 0.3, y: j.wristL.y }, { x: j.wristL.x + 0.3, y: j.wristL.y }, muted, 2, 0.6); dot(j.wristL, 0.035 * s, muted) }
         else if (pr.type === 'plateAtFeet') {
           const d = { x: j.ankleL.x - j.hip.x, y: j.ankleL.y - j.hip.y }, l = Math.hypot(d.x, d.y) || 1
@@ -152,6 +163,7 @@ export function StickFigure({ anim, highlight, showPhase = true, size = 220 }: {
     <div className="figure" style={{ height: size }}>
       <canvas ref={canvas} aria-label="Animasjon som viser hvordan øvelsen utføres" role="img" />
       {showPhase && <div ref={label} className="figure-phase" />}
+      {showPhase && anim.caption && <div className="figure-caption">{anim.caption}</div>}
     </div>
   )
 }

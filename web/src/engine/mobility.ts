@@ -66,13 +66,13 @@ export interface MobDrill {
 export const MOB_DRILLS: MobDrill[] = [
   // Brystrygg
   { id: 'doorway_pec', name: 'Brysttøy i døråpning', dose: '2 × 30 sek per side', level: 1, regions: ['thoracic', 'shoulder'],
-    cue: 'Underarmen mot dørkarmen med albuen i skulderhøyde. Ta et lite skritt fram til du kjenner strekk foran i brystet.', why: 'Stramt bryst drar skuldrene fram. Gir plass til god holdning.' },
+    cue: 'Underarmen mot dørkarmen med albuen i skulderhøyde. Ta et lite skritt fram til du kjenner strekk foran i brystet.', why: 'Stramt bryst drar skuldrene fram. Gir plass til god holdning.' , animation: 'doorway_pec' },
   { id: 'seated_rotation', name: 'Sittende rotasjon på stol', dose: '2 × 8 per side', level: 1, regions: ['thoracic'],
     cue: 'Sitt på kanten av stolen, armene i kors over brystet. Vri overkroppen rolig til siden, pust ut i ytterstilling, tilbake og bytt side.', why: 'Rotasjon i øvre rygg uten å stå på alle fire.' },
   { id: 'chair_ext', name: 'Bakoverbøy over stolryggen', dose: '2 × 8', level: 1, regions: ['thoracic', 'neck'],
     cue: 'Sitt med stolryggen midt på ryggen. Hendene lett bak hodet, albuene sammen. Len deg rolig bakover over stolryggen og pust ut.', why: 'Motvirker rund øvre rygg, som ofte gir stramme muskler oppå skulderbladet.' },
   { id: 'open_book', name: 'Bok-åpning liggende på siden', dose: '2 × 6 per side, pust ut i ytterstilling', level: 2, regions: ['thoracic', 'shoulder'], needs: ['floor'],
-    cue: 'Ligg på siden med knærne bøyd 90° og en pute under hodet. Armene rett fram. Åpne den øverste armen som en bok mot gulvet bak deg, blikket følger hånden.', why: 'Samme rotasjon som på alle fire, men liggende og lettere.' },
+    cue: 'Ligg på siden med knærne bøyd 90° og en pute under hodet. Armene rett fram. Åpne den øverste armen som en bok mot gulvet bak deg, blikket følger hånden.', why: 'Samme rotasjon som på alle fire, men liggende og lettere.' , animation: 'open_book' },
   { id: 'wall_rotation', name: 'Rotasjon med hånden mot veggen', dose: '2 × 6 per side', level: 2, regions: ['thoracic', 'shoulder'],
     cue: 'Stå sidelengs til veggen, ytterste hånd følger veggen bakover i skulderhøyde mens du vrir overkroppen. Bare så langt det er behagelig.', why: 'Stående variant av rotasjonen, uten gulv.' },
   { id: 'thoracic_ext', name: 'Brystrygg-ekstensjon på foam roller', dose: '2 × 6 per nivå', level: 2, regions: ['thoracic'], needs: ['floor'],
@@ -98,13 +98,13 @@ export const MOB_DRILLS: MobDrill[] = [
     cue: 'Ligg på magen på skråbenk. Løft armene i Y med tomlene opp, hold 2 sek. Skuldrene ned.', why: 'Styrker nedre trapes, som avlaster musklene oppå skulderbladet.', animation: 'ytw' },
   // Skulder: stabilitet og holdning (runde skuldre)
   { id: 'seated_er_knee', name: 'Sittende utadrotasjon med albuen på kneet', dose: '3 × 10 per side, 2–4 kg, 3 sek pause i toppen', level: 2, regions: ['shoulder'],
-    cue: 'Sett én fot opp på benken og legg albuen på kneet, albuen i skulderhøyde og bøyd 90°. Drei underarmen rolig opp mot taket, hold 3 sek, senk sakte.', why: 'Styrker infraspinatus og teres minor bak på skulderen i en stilling som ligner pressøvelser. Gir mer stabile skuldre.' },
+    cue: 'Sett én fot opp på benken og legg albuen på kneet, albuen i skulderhøyde og bøyd 90°. Drei underarmen rolig opp mot taket, hold 3 sek, senk sakte.', why: 'Styrker infraspinatus og teres minor bak på skulderen i en stilling som ligner pressøvelser. Gir mer stabile skuldre.' , animation: 'seated_er' },
   { id: 'cross_body_stretch', name: 'Tøy bak i skulderen (armen over brystet)', dose: '2 × 30 sek per side', level: 1, regions: ['shoulder', 'upperTrap'],
-    cue: 'Før armen over brystet og trekk den rolig inntil med den andre hånden. Hold skulderen nede. Lett strekk bak i skulderen, ikke smerte.', why: 'Korte muskler bak på skulderen gir dårligere innadrotasjon og drar skulderen fram.' },
+    cue: 'Før armen over brystet og trekk den rolig inntil med den andre hånden. Hold skulderen nede. Lett strekk bak i skulderen, ikke smerte.', why: 'Korte muskler bak på skulderen gir dårligere innadrotasjon og drar skulderen fram.' , animation: 'cross_body' },
   { id: 'bottoms_up_press', name: 'Bottoms-up kettlebell-press liggende', dose: '3 × 8 per side, lett kettlebell (6–8 kg)', level: 2, regions: ['shoulder'],
-    cue: 'Ligg på benk og hold kettlebellen med kula opp. Klem hardt rundt håndtaket og press rett opp. Kula skal stå stille, uten å vippe.', why: 'Kroppen må stabilisere skulderen hele veien. Lærer skulderen å jobbe riktig i press.' },
+    cue: 'Ligg på benk og hold kettlebellen med kula opp. Klem hardt rundt håndtaket og press rett opp. Kula skal stå stille, uten å vippe.', why: 'Kroppen må stabilisere skulderen hele veien. Lærer skulderen å jobbe riktig i press.' , animation: 'bottoms_up' },
   { id: 'supine_band_pull', name: 'Strikk-pull-apart liggende på benk', dose: '3 × 15, lett strikk', level: 2, regions: ['shoulder', 'thoracic', 'upperTrap'],
-    cue: 'Ligg på benken med strake armer rett opp. Trekk strikken ut til sidene mens skulderbladene klemmes sammen og ned mot benken. Rolig tilbake.', why: 'Styrker baksiden av skuldrene og trekker skuldrene bakover. Benken gir støtte, så ryggen ikke svaier.', animation: 'rear_delt' },
+    cue: 'Ligg på benken med strake armer rett opp. Trekk strikken ut til sidene mens skulderbladene klemmes sammen og ned mot benken. Rolig tilbake.', why: 'Styrker baksiden av skuldrene og trekker skuldrene bakover. Benken gir støtte, så ryggen ikke svaier.', animation: 'band_pull_supine' },
   // Skulder
   { id: 'iso_er', name: 'Isometrisk utadrotasjon mot dørkarm', dose: '5 × 30 sek, 30–50 % kraft', level: 1, regions: ['shoulder'],
     cue: 'Albuen inntil kroppen og bøyd 90°. Press håndbaken utover mot dørkarmen uten at armen flytter seg.', why: 'Isometrisk trening demper ofte smerte i rotatorcuffen.' },

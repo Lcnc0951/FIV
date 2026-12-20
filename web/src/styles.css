@@ -420,3 +420,5 @@ textarea.input { width: 100%; box-sizing: border-box; resize: vertical; font: in
 .review-text { max-width: 100%; }
 .review-ready { border-left: 4px solid var(--accent); }
 .hist-metrics.three { grid-template-columns: repeat(3, 1fr); }
+.figure-caption { font-size: 0.74rem; color: var(--muted); text-align: center; margin-top: 2px; }
+.drill-btn { width: 100%; text-align: left; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; }

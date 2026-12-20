@@ -6,7 +6,7 @@ import {
   LIMIT_LABEL, parseMobility, planMobility, REGION_LABEL, suggestLevel,
   painTrend, type Level, type MobDrill, type MobilityLimit, type MobilityProfile, type PainPoint, type PainTrend, type Region,
 } from '../engine/mobility'
-import { Card, Icon, LineChart, Tag } from './kit'
+import { Card, Icon, LineChart, Sheet, Tag } from './kit'
 import { animationNamed, StickFigure } from './StickFigure'
 import { useApp } from './state'
 
@@ -73,16 +73,32 @@ const painWord = (p: number) => (p <= 2 ? 'lite' : p <= 5 ? 'moderat' : 'mye')
 
 function MobRow({ d }: { d: MobDrill }) {
   const anim = d.animation ? animationNamed(d.animation) : undefined
+  const [open, setOpen] = useState(false)
+  const { profile } = useApp()
+  const label = painLabel(profile.mobility)
+  const side = /venstre|høyre/.test(label)
   return (
-    <div className="drill">
-      <div className="thumb">{anim ? <StickFigure anim={anim} showPhase={false} size={72} /> : <Icon name="posture" size={30} />}</div>
-      <div>
-        <div className="row gap-s wrap"><strong>{d.name}</strong><Tag tone="plain">nivå {d.level}</Tag></div>
-        <div className="accent small strong">{d.dose}</div>
-        <p className="small">{d.cue}</p>
-        <p className="muted small">{d.why}</p>
-      </div>
-    </div>
+    <>
+      <button className="drill drill-btn" onClick={() => setOpen(true)} aria-label={`Vis ${d.name}`}>
+        <div className="thumb">{anim ? <StickFigure anim={anim} showPhase={false} size={72} /> : <Icon name="posture" size={30} />}</div>
+        <div>
+          <div className="row gap-s wrap"><strong>{d.name}</strong><Tag tone="plain">nivå {d.level}</Tag></div>
+          <div className="accent small strong">{d.dose}</div>
+          <p className="small">{d.cue}</p>
+          <p className="muted small">{d.why}</p>
+          {anim && <span className="link small">Se animasjonen stort →</span>}
+        </div>
+      </button>
+      <Sheet open={open} onClose={() => setOpen(false)} title={d.name}>
+        <div className="stack">
+          {anim ? <div className="media"><StickFigure anim={anim} size={280} /></div> : <p className="muted small">Ingen animasjon for denne øvelsen ennå.</p>}
+          <p className="accent strong">{d.dose}</p>
+          <div><h3>Slik gjør du det</h3><p>{d.cue}</p></div>
+          <div><h3>Hvorfor</h3><p className="muted">{d.why}</p></div>
+          <p className="muted small">Hold smerten på 3/10 eller lavere.{side ? ` Plagen sitter i ${label}: start med den siden og ta gjerne ett ekstra sett der.` : ''}</p>
+        </div>
+      </Sheet>
+    </>
   )
 }
 
