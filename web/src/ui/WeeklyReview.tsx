@@ -7,6 +7,7 @@ import { mondayKey, weekReview, type ScheduleOption, type WeekReviewResult } fro
 import { planWeek, RUN_INFO, WEEKDAYS_SHORT } from '../engine/week'
 import { useCycle } from './Daily'
 import { Formatted } from './Chat'
+import { painLabel, usePainTrend } from './Mobility'
 import { Card, Icon, Tag } from './kit'
 import { useApp } from './state'
 
@@ -75,6 +76,7 @@ export function WeeklyReviewCard() {
   const r = useWeekReview()
   const [allMuscles, setAllMuscles] = useState(false)
   const [allSched, setAllSched] = useState(false)
+  const painTr = usePainTrend()
   const [sample, setSample] = useState<any>(undefined)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
@@ -141,6 +143,9 @@ export function WeeklyReviewCard() {
 
       <h3>Kroppen</h3>
       <p className={`small load-${r.load.decision}`}><strong>{r.load.decision === 'increase' ? '↑ Øk litt' : r.load.decision === 'decrease' ? '↓ Reduser litt' : '→ Hold'}</strong> · {r.load.reasons.join(' ')}</p>
+      {painTr && painTr.verdict !== 'for lite data' && (
+        <p className={`small ${painTr.verdict === 'verre' ? 'bad' : painTr.verdict === 'bedre' ? 'good' : ''}`}>Smerte i {painLabel(profile.mobility)}: {painTr.verdict} ({String(painTr.prev7).replace('.', ',')} → {String(painTr.avg7).replace('.', ',')} i snitt). {painTr.advice}</p>
+      )}
       {r.notes.length > 0 && <ul className="small">{r.notes.map((n) => <li key={n.text}>💬 {n.text}{n.signal === 'pain' ? ' (smerte)' : n.signal === 'tooHard' ? ' (tungt)' : n.signal === 'tooEasy' ? ' (lett)' : ''}</li>)}</ul>}
 
       <h3>Muskelbalanse</h3>

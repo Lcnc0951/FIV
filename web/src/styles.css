@@ -419,3 +419,4 @@ textarea.input { width: 100%; box-sizing: border-box; resize: vertical; font: in
 .sched-day.k-run { color: var(--ring-run); font-weight: 600; } .sched-day.k-strength { color: var(--ring-strength); font-weight: 600; }
 .review-text { max-width: 100%; }
 .review-ready { border-left: 4px solid var(--accent); }
+.hist-metrics.three { grid-template-columns: repeat(3, 1fr); }

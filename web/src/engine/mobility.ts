@@ -210,3 +210,47 @@ export function strengthAreas(m?: MobilityProfile): Limitation[] {
   if (m.regions.includes('knee')) out.add('knee')
   return [...out]
 }
+
+// ---- Smerteforløp: bedre eller verre? ----
+export interface PainPoint { date: string; value: number; source: 'morgen' | 'økt' | 'rutine' }
+export interface PainTrend {
+  days: { date: string; morning?: number; session?: number; routine?: number; value: number }[]
+  avg7?: number; prev7?: number; change?: number
+  verdict: 'bedre' | 'uendret' | 'verre' | 'for lite data'
+  advice: string
+  /** Dager med økt der smerten under økta var 2 eller mer over morgenverdien. */
+  flareDays: string[]
+}
+
+/** Slår sammen målinger per dag (høyeste verdi teller) og sammenligner siste 7 dager med de 7 før. */
+export function painTrend(points: PainPoint[], now = new Date()): PainTrend {
+  const by = new Map<string, PainTrend['days'][number]>()
+  for (const p of points) {
+    const d = by.get(p.date) ?? { date: p.date, value: 0 }
+    if (p.source === 'morgen') d.morning = Math.max(d.morning ?? 0, p.value)
+    if (p.source === 'økt') d.session = Math.max(d.session ?? 0, p.value)
+    if (p.source === 'rutine') d.routine = Math.max(d.routine ?? 0, p.value)
+    d.value = Math.max(d.morning ?? 0, d.session ?? 0, d.routine ?? 0)
+    by.set(p.date, d)
+  }
+  const days = [...by.values()].sort((a, b) => a.date.localeCompare(b.date))
+  const t = (s: string) => new Date(s + 'T12:00').getTime()
+  const today = new Date(now); today.setHours(12, 0, 0, 0)
+  const inRange = (from: number, to: number) => days.filter((d) => t(d.date) > today.getTime() - to * 864e5 && t(d.date) <= today.getTime() - from * 864e5)
+  const avg = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10 : undefined)
+  const last = inRange(0, 7), prev = inRange(7, 14)
+  const avg7 = avg(last.map((d) => d.value)), prev7 = avg(prev.map((d) => d.value))
+  const flareDays = days.filter((d) => d.session != null && d.morning != null && d.session - d.morning >= 2).map((d) => d.date)
+  let verdict: PainTrend['verdict'] = 'for lite data'
+  let change: number | undefined
+  if (avg7 != null && prev7 != null && last.length >= 3 && prev.length >= 3) {
+    change = Math.round((avg7 - prev7) * 10) / 10
+    verdict = change <= -0.5 ? 'bedre' : change >= 0.5 ? 'verre' : 'uendret'
+  }
+  const advice =
+    verdict === 'bedre' ? 'Det går riktig vei. Fortsett rutinen, og øk nivået når smerten ligger på 3/10 eller lavere.'
+    : verdict === 'verre' ? `Smerten har økt${change ? ` med ${String(change).replace('.', ',')} i snitt` : ''}. Gå ned ett nivå, kutt øvelsene som provoserer, og kontakt fysioterapeut hvis det fortsetter en uke til.`
+    : verdict === 'uendret' ? 'Stabilt. Gi det 2–3 uker med jevn rutine før du vurderer endringer. Er det fortsatt likt etter 3–4 uker: fysioterapeut.'
+    : 'Registrer smerten hver morgen i innsjekken i minst en uke, så ser du utviklingen.'
+  return { days, avg7, prev7, change, verdict, advice, flareDays }
+}

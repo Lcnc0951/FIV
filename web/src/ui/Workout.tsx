@@ -9,12 +9,15 @@ import { ExerciseSheet } from './Program'
 import { activeLocation, useApp } from './state'
 import { quote, readNote } from '../engine/notes'
 import { AREA_TEXT } from '../engine/pain'
+import { painLabel } from './Mobility'
 
 export function Workout({ day: original, volumeFactor = 1, onClose }: { day: WorkoutDay; volumeFactor?: number; onClose: () => void }) {
   // Lett uke / dårlig dagsform: færre sett
   const day: WorkoutDay = volumeFactor >= 1 ? original : { ...original, exercises: original.exercises.map((p) => ({ ...p, sets: Math.max(1, Math.round(p.sets * volumeFactor)), rir: p.rir + (volumeFactor <= 0.5 ? 1 : 0) })) }
   const { data, profile, logWorkout, pain, setTempLimitation } = useApp()
   const [note, setNote] = useState('')
+  const tracking = !!profile.mobility && !profile.mobility.resolved
+  const [painNow, setPainNow] = useState<number>(profile.mobility?.pain ?? 0)
   // Stoppeklokke: brukeren trykker selv start og stopp
   const [clock, setClock] = useState<{ base: number; startedAt: number | null }>({ base: 0, startedAt: null })
   const [tick, setTick] = useState(0)
@@ -76,7 +79,7 @@ export function Workout({ day: original, volumeFactor = 1, onClose }: { day: Wor
     const date = new Date().toISOString()
     await logWorkout(day.exercises.flatMap((p) => {
       const sets = (logs[p.id] ?? []).filter((s) => s.reps > 0)
-      return sets.length ? [{ id: uid(), date, dayName: day.name, exerciseId: p.exerciseId, sets, note: note.trim() || undefined, durationMin: elapsedMs >= 60_000 ? Math.round(elapsedMs / 60_000) : undefined }] : []
+      return sets.length ? [{ id: uid(), date, dayName: day.name, exerciseId: p.exerciseId, sets, note: note.trim() || undefined, ...(tracking ? { pain: painNow } : {}), durationMin: elapsedMs >= 60_000 ? Math.round(elapsedMs / 60_000) : undefined }] : []
     }))
     speak('Bra jobba! Økta er lagret.')
     onClose()
@@ -158,6 +161,10 @@ export function Workout({ day: original, volumeFactor = 1, onClose }: { day: Wor
       </div>
       ))}
       <Card>
+        {tracking && (
+          <label className="field"><span>Smerte i {painLabel(profile.mobility)} under økta: <strong>{painNow}/10</strong></span>
+            <input id="workout-pain" type="range" min={0} max={10} value={painNow} onChange={(e) => setPainNow(+e.target.value)} /></label>
+        )}
         <label className="field"><span>Kommentar til økta (valgfritt)</span>
           <textarea id="workout-note" className="input" rows={3} value={note} onChange={(e) => setNote(e.target.value)}
             placeholder="F.eks. «Benken føltes lett» eller «vondt i skulderen på skulderpress»" /></label>

@@ -247,6 +247,8 @@ export interface WorkoutEntry {
   dayName: string
   exerciseId: string
   sets: SetLog[]
+  /** Smerte i plagen under økta (0–10). */
+  pain?: number
   /** Varighet i minutter (stoppeklokka i økta). */
   durationMin?: number
   /** Brukerens kommentar til økta (lik på alle øvelser i samme økt). Brukes når neste økt lages. */

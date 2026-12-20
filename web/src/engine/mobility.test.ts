@@ -46,3 +46,20 @@ describe('plager og bevegelighet', () => {
     expect(strengthAreas({ ...m, resolved: '2026-12-01' })).toEqual([])
   })
 })
+
+import { painTrend } from './mobility'
+describe('smerteforløp', () => {
+  const day = (n: number) => { const d = new Date('2026-12-20T12:00:00'); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10) }
+  it('bedre når snittet faller', () => {
+    const pts = [...[13, 12, 11, 10, 9, 8].map((n) => ({ date: day(n), value: 5, source: 'morgen' as const })), ...[6, 5, 4, 3, 2, 1, 0].map((n) => ({ date: day(n), value: 3, source: 'morgen' as const }))]
+    const t = painTrend(pts, new Date('2026-12-20T18:00:00'))
+    expect(t.verdict).toBe('bedre'); expect(t.avg7).toBe(3); expect(t.prev7).toBe(5)
+  })
+  it('verre og dager der økta provoserte', () => {
+    const pts = [...[13, 11, 9].map((n) => ({ date: day(n), value: 2, source: 'morgen' as const })), ...[5, 3, 1].map((n) => ({ date: day(n), value: 3, source: 'morgen' as const })),
+      { date: day(3), value: 6, source: 'økt' as const }]
+    const t = painTrend(pts, new Date('2026-12-20T18:00:00'))
+    expect(t.verdict).toBe('verre'); expect(t.flareDays).toEqual([day(3)])
+  })
+  it('for lite data', () => expect(painTrend([{ date: day(0), value: 2, source: 'morgen' }]).verdict).toBe('for lite data'))
+})

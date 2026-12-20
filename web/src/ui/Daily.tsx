@@ -1,3 +1,4 @@
+import { painLabel } from './Mobility'
 import { useState } from 'react'
 import { bedtimeFor, cycleInfo, kcalSuggestion, PARQ, sleepAvailable, readiness, todayKey, WARNING_SIGNS, weightTrend, type Checkin, type Readiness } from '../engine/daily'
 import { Card, Icon, LineChart, nb, Tag } from './kit'
@@ -28,15 +29,17 @@ function Scale({ label, low, high, value, onChange }: { label: string; low: stri
 }
 
 export function CheckinCard() {
-  const { saveCheckin, profile } = useApp()
+  const { saveCheckin, profile, data } = useApp()
   const { checkin, readiness: r } = useToday()
   const [edit, setEdit] = useState(false)
+  const lastPain = [...data.checkins].filter((x) => x.pain != null).sort((a, b) => b.date.localeCompare(a.date))[0]?.pain ?? profile.mobility?.pain ?? 0
   const [c, setC] = useState<Checkin>(checkin ?? { date: todayKey(), sleep: 4, soreness: 4, energy: 4 })
   if (checkin && r && !edit) {
     return (
       <Card>
         <div className="row between"><strong>Dagsform</strong><Tag tone={LEVEL[r.level].tone}>{LEVEL[r.level].label}</Tag></div>
         {r.reasons.length > 0 && <p className="muted small">{r.reasons.join(' · ')}</p>}
+        {checkin.pain != null && <p className="small">Smerte i {painLabel(profile.mobility)}: <strong>{checkin.pain}/10</strong></p>}
         <button className="link small" onClick={() => setEdit(true)}>Endre</button>
       </Card>
     )
@@ -54,8 +57,12 @@ export function CheckinCard() {
       <label className="field row-field"><span>Hvilepuls i dag (valgfritt)</span>
         <input id="ck-hr" type="number" inputMode="numeric" placeholder={profile.watch?.restingHR ? String(profile.watch.restingHR) : '–'} value={c.restingHR ?? ''}
           onChange={(e) => setC({ ...c, restingHR: e.target.value === '' ? undefined : +e.target.value })} /></label>
+      {profile.mobility && !profile.mobility.resolved && (
+        <label className="field"><span>Smerte i {painLabel(profile.mobility)} nå: <strong>{c.pain ?? lastPain}/10</strong></span>
+          <input id="ck-pain" type="range" min={0} max={10} value={c.pain ?? lastPain} onChange={(e) => setC({ ...c, pain: +e.target.value })} /></label>
+      )}
       <label className="check"><input type="checkbox" checked={!!c.vitalsOutlier} onChange={(e) => setC({ ...c, vitalsOutlier: e.target.checked })} />«Vitale tegn» i Helse viser avvik i natt</label>
-      <button className="btn primary full" onClick={async () => { await saveCheckin({ ...c, date: todayKey() }); setEdit(false) }}>Lagre dagsform</button>
+      <button className="btn primary full" onClick={async () => { await saveCheckin({ ...c, date: todayKey(), ...(profile.mobility && !profile.mobility.resolved ? { pain: c.pain ?? lastPain } : {}) }); setEdit(false) }}>Lagre dagsform</button>
     </Card>
   )
 }

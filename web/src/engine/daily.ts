@@ -13,6 +13,8 @@ export interface Checkin {
   sleepScore?: number
   /** «Vitale tegn» i Helse-appen viste avvik i natt. */
   vitalsOutlier?: boolean
+  /** Smerte i plagen (0–10) i dag morges, når en plage følges opp. */
+  pain?: number
 }
 
 /** Apples søvnscore til skala 1–5 (Svært høy/Høy/OK/Lav/Svært lav). */

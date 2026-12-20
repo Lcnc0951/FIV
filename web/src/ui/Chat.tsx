@@ -10,6 +10,7 @@ import { planMobility } from '../engine/mobility'
 import { AREA_TEXT, detectPain, PAIN_RULES } from '../engine/pain'
 import type { Limitation } from '../engine/types'
 import { Card, Icon } from './kit'
+import { usePainTrend } from './Mobility'
 import { sortedScans, useApp } from './state'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -23,6 +24,7 @@ const ERRORS: Record<string, string> = {
 
 function useContextText(): string {
   const { profile, pd, data, program, pain } = useApp()
+  const painTr = usePainTrend()
   const scans = sortedScans(data.scans)
   const m = scans[0]?.measurements
   const a = analyzeBody(pd, m, scans[1]?.measurements)
@@ -55,6 +57,7 @@ function useContextText(): string {
     `Styrkeøktene nå: ${program?.days.map((d) => `${d.name}: ${d.exercises.map((x) => exercise(x.exerciseId)?.name ?? x.exerciseId).join(', ')}`).join(' | ') ?? 'ingen'}.`,
     `Helse: ${profile.sick && !profile.sick.recovered ? `SYK siden ${profile.sick.since.slice(0, 10)}${profile.sick.note ? ` («${profile.sick.note}»)` : ''}` : profile.sick?.recovered ? `var syk ${profile.sick.since.slice(0, 10)}–${profile.sick.recovered}, trapper opp igjen` : 'frisk'}. Sto over siste 14 dager: ${(profile.skips ?? []).filter((s) => Date.now() - new Date(s.date).getTime() < 14 * 864e5).map((s) => `${s.date} ${s.reason}${s.note ? ` («${s.note}»)` : ''}`).join('; ') || 'ingen'}.`,
     `Plager og bevegelighet: ${profile.mobility && !profile.mobility.resolved ? `«${profile.mobility.text}», smerte ${profile.mobility.pain}/10, nivå ${profile.mobility.level}, områder ${profile.mobility.regions.join(', ')}, begrensninger ${profile.mobility.limits.join(', ') || 'ingen'}. Daglig rutine: ${planMobility(profile.mobility).daily.map((d) => d.name).join(', ')}` : 'ingen registrert'}.`,
+    `Smerteforløp (0–10): ${painTr ? `snitt 7 d ${painTr.avg7 ?? '–'}, uka før ${painTr.prev7 ?? '–'}, ${painTr.verdict}. Siste målinger: ${painTr.days.slice(-7).map((d) => `${d.date} morgen ${d.morning ?? '–'}/økt ${d.session ?? '–'}`).join('; ')}` : 'følges ikke'}.`,
     `Midlertidig tilpasset for plager: ${pain.areas.map((a) => `${AREA_TEXT[a]}${pain.until[a] ? ` til ${pain.until[a].slice(0, 10)}` : ' (fra plager/bevegelighet)'}`).join(', ') || 'nei'}.`,
     `Siste økter:\n${recent.join('\n') || 'ingen logget ennå'}`,
   ].join('\n')
